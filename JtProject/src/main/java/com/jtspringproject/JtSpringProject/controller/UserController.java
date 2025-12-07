@@ -172,6 +172,46 @@ public class UserController{
 		}
 
 
+@GetMapping("/addToCart/{id}")
+public String addToCart(@PathVariable("id") int productId) {
+
+    String username = SecurityContextHolder.getContext()
+                                           .getAuthentication()
+                                           .getName();
+
+    User user = userService.getUserByUsername(username);
+
+    Cart cart = cartService.getCartByUser(user);
+
+    if (cart == null) {
+        cart = new Cart();
+        cart.setUser(user);
+        cartService.saveCart(cart);
+    }
+
+    cartService.addProductToCart(cart.getId(), productId);
+
+    return "redirect:/cart";
+}
+
+
+@GetMapping("/cart")
+public ModelAndView viewCart() {
+
+    String username = SecurityContextHolder.getContext()
+                                           .getAuthentication()
+                                           .getName();
+
+    User user = userService.getUserByUsername(username);
+    Cart cart = cartService.getCartByUser(user);
+
+    ModelAndView mv = new ModelAndView("cart");
+    mv.addObject("cart", cart);
+
+    return mv;
+}
+
+
 //	@GetMapping("carts")
 //	public ModelAndView  getCartDetail()
 //	{
@@ -180,3 +220,4 @@ public class UserController{
 //	}
 	  
 }
+

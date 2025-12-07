@@ -4,28 +4,32 @@ import javax.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-
-@Entity(name="CART")
+@Entity(name = "CART")
 public class Cart {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    // ✅ Each cart belongs to ONE user
     @ManyToOne
-    @JoinColumn(name="customer_id")
+    @JoinColumn(name = "customer_id")
     private User customer;
 
-//    @ManyToMany
-//    @JoinTable(
-//            joinColumns = @JoinColumn(name = "cart_id"),
-//            inverseJoinColumns = @JoinColumn(name = "product_id")
-//    )
-//    private List<Product> products;
+    // ✅ THIS IS THE MOST IMPORTANT FIX
+    @ManyToMany
+    @JoinTable(
+            name = "CART_PRODUCT",
+            joinColumns = @JoinColumn(name = "cart_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
+    private List<Product> products = new ArrayList<>();
 
 
     public Cart() {
     }
+
+    // ✅ GETTERS & SETTERS
 
     public int getId() {
         return id;
@@ -44,29 +48,24 @@ public class Cart {
         this.customer = customer;
     }
 
-//    public List<Product> getProducts() {
-//        return products;
-//    }
 
-//    public List<Product> getProductsByUser(int customer_id ) {
-//        List<Product> userProducts = new ArrayList<Product>();
-//        for (Product product : products) {
-//            if (product.getCustomer().getId() == customer_id) {
-//                userProducts.add(product);
-//            }
-//        }
-//        return userProducts;
-//    }
+    public List<Product> getProducts() {
+        return products;
+    }
 
-//    public void setProducts(List<Product> products) {
-//        this.products = products;
-//    }
+    public void setProducts(List<Product> products) {
+        this.products = products;
+    }
 
-//    public void addProduct(Product product) {
-//        products.add(product);
-//    }
-//
-//    public void removeProduct(Product product) {
-//        products.remove(product);
-//    }
+
+    // ✅ HELPER METHODS (VERY IMPORTANT FOR CART LOGIC)
+
+    public void addProduct(Product product) {
+        this.products.add(product);
+    }
+
+    public void removeProduct(Product product) {
+        this.products.remove(product);
+    }
 }
+

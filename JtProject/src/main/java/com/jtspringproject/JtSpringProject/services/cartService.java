@@ -10,32 +10,39 @@ import java.util.List;
 
 @Service
 public class cartService {
+
     @Autowired
     private cartDao cartDao;
 
-    public Cart addCart(Cart cart) {
-        return cartDao.addCart(cart);
+    @Autowired
+    private productDao productDao;
+
+    public Cart getCartByUser(User user) {
+        return cartDao.findByUser(user);
     }
 
-    //    public Cart getCart(int id)
-//    {
-//        return cartDao.getCart(id);
-//    }
-    public List<Cart> getCarts() {
-        return this.cartDao.getCarts();
+    public void saveCart(Cart cart) {
+        cartDao.save(cart);
     }
 
-    public void updateCart(Cart cart) {
-        cartDao.updateCart(cart);
+    public void addProductToCart(int cartId, int productId) {
+
+        Cart cart = cartDao.findById(cartId);
+        Product product = productDao.getProductById(productId);
+
+        cart.getProducts().add(product);
+
+        cartDao.save(cart);
     }
 
-    public void deleteCart(Cart cart) {
-        cartDao.deleteCart(cart);
+    public void removeProduct(int cartId, int productId) {
+
+        Cart cart = cartDao.findById(cartId);
+
+        cart.getProducts()
+            .removeIf(p -> p.getProduct_id() == productId);
+
+        cartDao.save(cart);
     }
-
-//    pubiic List<Cart> getCartByUserId(int customer_id){
-//        return cartDao.getCartsByCustomerID(customer_id);
-//    }
-
-
 }
+
